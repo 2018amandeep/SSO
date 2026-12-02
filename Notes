@@ -1,0 +1,16 @@
+JWKS
+JWKS stands for JSON Web Key Set, a JSON object containing an array of public cryptographic keys (JWKs) used to verify signatures on JSON Web Tokens (JWTs).
+Defined in RFC 7517, JWKS lets identity providers and authorization servers publish their public keys so APIs and services can validate tokens without sharing private keys.
+
+Key Concepts
+
+• JWK vs. JWKS: A JWK (JSON Web Key) is a single JSON object representing one cryptographic key. A JWKS is a JSON object with a required keys property holding an array of JWKs.
+• JWKS Endpoint: An HTTPS URL (commonly /.well-known/jwks.json or listed as jwks_uri in OpenID Connect discovery metadata) where an issuer exposes its current public keys.
+• Key ID (kid): A JWT header often includes a kid value. Verifiers match this ID to the corresponding key in the JWKS.
+
+How It Is Used
+
+1. Token Signing: An authorization server signs a JWT using a private key (such as with RSA or ECDSA).
+2. Key Retrieval: An API receives the JWT, checks its kid header, and fetches the public keys from the issuer's JWKS endpoint.
+3. Signature Verification: The API uses the matching public key to verify the token's signature is authentic and unaltered.
+4. Key Rotation: Because a JWKS holds an array of keys, servers can publish a new key alongside an old one during rotation without breaking active token verification. As detailed in Auth0 documentation, clients typically cache the JWKS and refresh it when encountering an unknown kid
